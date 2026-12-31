@@ -36,6 +36,11 @@ public final class Tunnel implements java.net.http.WebSocket.Listener {
     }
 
     @Override
+    public void onOpen(java.net.http.WebSocket ws) {
+        ws.request(1);
+    }
+
+    @Override
     public CompletionStage<?> onText(java.net.http.WebSocket ws, CharSequence data, boolean last) {
         if (data.toString().equals("READY")) daemon(() -> pump(ws));
         ws.request(1);
