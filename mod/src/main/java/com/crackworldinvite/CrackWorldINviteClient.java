@@ -38,11 +38,11 @@ public class CrackWorldINviteClient implements ClientModInitializer {
         });
 
         KeyMapping loginKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.crackworldinvite.login", InputConstants.Type.KEYSYM, InputConstants.KEY_L, CATEGORY));
+                "key.crackworldinvite.login", InputConstants.Type.KEYBOARD, InputConstants.KEY_L, CATEGORY));
         KeyMapping friendsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.crackworldinvite.friends", InputConstants.Type.KEYSYM, InputConstants.KEY_O, CATEGORY));
+                "key.crackworldinvite.friends", InputConstants.Type.KEYBOARD, InputConstants.KEY_O, CATEGORY));
         KeyMapping inviteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.crackworldinvite.invite", InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY));
+                "key.crackworldinvite.invite", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (loginKey.consumeClick()) mc.gui.setScreen(new LoginScreen(mc.gui.screen()));
@@ -82,7 +82,8 @@ public class CrackWorldINviteClient implements ClientModInitializer {
     }
 
     public static void toast(String text) {
-        Minecraft.getInstance().gui.getChat().addMessage(Component.literal("[CrackWorldINvite] " + text));
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.displayClientMessage(Component.literal("[CrackWorldINvite] " + text), false);
     }
 
     public static void invite(String friend) {
