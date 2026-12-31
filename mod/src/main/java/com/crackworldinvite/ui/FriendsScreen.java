@@ -64,6 +64,8 @@ public class FriendsScreen extends BaseScreen {
             if (f.status().equals("in")) {
                 button("Accept", x + 230, y, 45, () -> CrackWorldINviteClient.link.add(f.name()));
                 button("X", x + 278, y, 22, () -> remove(f.name()));
+            } else if (f.status().equals("online")) {
+                button("Invite", x + 230, y, 70, () -> CrackWorldINviteClient.invite(f.name()));
             } else {
                 button(f.status().equals("out") ? "Cancel" : "Remove", x + 230, y, 70,
                         () -> remove(f.name()));
