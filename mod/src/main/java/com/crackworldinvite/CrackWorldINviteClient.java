@@ -5,12 +5,15 @@ import com.crackworldinvite.ui.FriendsScreen;
 import com.crackworldinvite.ui.InvitePopupScreen;
 import com.crackworldinvite.ui.InviteScreen;
 import com.crackworldinvite.ui.LoginScreen;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -41,6 +44,19 @@ public class CrackWorldINviteClient implements ClientModInitializer {
                     if (mc.gui.screen() != null) mc.gui.setScreen(new InvitePopupScreen(mc.gui.screen(), from));
                 });
             }
+        });
+
+        // Main menu entry points: LOG opens account login, Friends opens the friend list.
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (!(screen instanceof TitleScreen)) return;
+            int y = scaledHeight - 28;
+            screen.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                    Component.literal("LOG"), button -> client.setScreen(new LoginScreen(screen)))
+                    .bounds(8, y, 58, 20).build());
+            screen.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
+                    Component.literal("Friends"), button -> client.setScreen(
+                            link.loggedIn() ? new FriendsScreen(screen) : new LoginScreen(screen)))
+                    .bounds(70, y, 82, 20).build());
         });
 
         KeyMapping inviteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
