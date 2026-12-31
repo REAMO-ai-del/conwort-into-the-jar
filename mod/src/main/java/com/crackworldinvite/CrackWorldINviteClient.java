@@ -82,8 +82,7 @@ public class CrackWorldINviteClient implements ClientModInitializer {
     }
 
     public static void toast(String text) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) mc.player.displayClientMessage(Component.literal("[CrackWorldINvite] " + text), false);
+        System.out.println("[CrackWorldINvite] " + text);
     }
 
     public static void invite(String friend) {
