@@ -2,21 +2,19 @@ package com.crackworldinvite.ui;
 
 import com.crackworldinvite.CrackWorldINviteClient;
 import com.crackworldinvite.net.Link;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
 public class FriendsScreen extends BaseScreen {
     private static final String[] TABS = {"Online", "Offline", "Pending"};
     private int tab, page, seen;
-    private TextFieldWidget nameField;
+    private EditBox nameField;
 
-    public FriendsScreen(Screen parent) {
-        super(parent, "Friends");
-    }
+    public FriendsScreen(Screen parent) { super(parent, "Friends"); }
 
     private List<Link.Friend> rows() {
         return CrackWorldINviteClient.link.friends().stream().filter(f -> switch (tab) {
@@ -30,20 +28,20 @@ public class FriendsScreen extends BaseScreen {
     protected void init() {
         seen = CrackWorldINviteClient.revision;
         int x = width / 2 - 150;
-        String typed = nameField != null ? nameField.getText() : "";
-        nameField = new TextFieldWidget(textRenderer, x, 30, 180, 20, Text.literal("Dost ka username"));
+        String typed = nameField != null ? nameField.getValue() : "";
+        nameField = new EditBox(font, x, 30, 180, 20, Component.literal("Dost ka username"));
         nameField.setMaxLength(16);
-        nameField.setPlaceholder(Text.literal("Dost ka username"));
-        nameField.setText(typed);
-        addDrawableChild(nameField);
+        nameField.setHint(Component.literal("Dost ka username"));
+        nameField.setValue(typed);
+        addRenderableWidget(nameField);
         button("Request bhejo", x + 185, 30, 115, () -> {
-            if (!nameField.getText().isBlank()) CrackWorldINviteClient.link.add(nameField.getText().trim());
-            nameField.setText("");
+            if (!nameField.getValue().isBlank()) CrackWorldINviteClient.link.add(nameField.getValue().trim());
+            nameField.setValue("");
         });
 
         for (int i = 0; i < TABS.length; i++) {
             int n = i;
-            button(TABS[i], x + i * 101, 55, 98, () -> { tab = n; page = 0; clearAndInit(); }).active = tab != i;
+            button(TABS[i], x + i * 101, 55, 98, () -> { tab = n; page = 0; rebuild(); }).active = tab != i;
         }
 
         int y = 82;
@@ -67,16 +65,17 @@ public class FriendsScreen extends BaseScreen {
                 button("Accept", x + 230, y, 45, () -> CrackWorldINviteClient.link.add(f.name()));
                 button("X", x + 278, y, 22, () -> remove(f.name()));
             } else {
-                button(f.status().equals("out") ? "Cancel" : "Remove", x + 230, y, 70, () -> remove(f.name()));
+                button(f.status().equals("out") ? "Cancel" : "Remove", x + 230, y, 70,
+                        () -> remove(f.name()));
             }
             y += 24;
         }
 
         if (rows.size() > perPage) {
-            button("<", x, height - 26, 30, () -> { page = Math.max(0, page - 1); clearAndInit(); });
-            button(">", x + 34, height - 26, 30, () -> { page++; clearAndInit(); });
+            button("<", x, height - 26, 30, () -> { page = Math.max(0, page - 1); rebuild(); });
+            button(">", x + 34, height - 26, 30, () -> { page++; rebuild(); });
         }
-        button("Wapas", width / 2 - 50, height - 26, 100, this::close);
+        button("Wapas", width / 2 - 50, height - 26, 100, this::onClose);
     }
 
     private void remove(String name) {
@@ -86,12 +85,13 @@ public class FriendsScreen extends BaseScreen {
 
     @Override
     public void tick() {
-        if (seen != CrackWorldINviteClient.revision) clearAndInit();
+        if (seen != CrackWorldINviteClient.revision) rebuild();
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        if (!CrackWorldINviteClient.link.loggedIn()) label(context, "Login nahi ho (LOG button dabao)", height - 42, 0xFF5555);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (!CrackWorldINviteClient.link.loggedIn())
+            label(graphics, "Login nahi ho (K dabao)", height - 42, 0xFF5555);
     }
 }
