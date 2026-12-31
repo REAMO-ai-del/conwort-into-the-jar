@@ -28,10 +28,24 @@ public class LoginScreen extends BaseScreen {
         password.addFormatter((s, i) -> FormattedCharSequence.forward("*".repeat(s.length()), Style.EMPTY));
 
         button("Login", x, 155, 98, () -> {
-            CrackWorldINviteClient.settings.set("relay", relay.getValue().trim());
-            CrackWorldINviteClient.settings.set("user", user.getValue().trim());
-            CrackWorldINviteClient.link.login(relay.getValue().trim(), user.getValue().trim(), password.getValue());
-            CrackWorldINviteClient.toast("Connect ho raha hai...");
+            String address = relay.getValue().trim();
+            String player = user.getValue().trim();
+            if (!address.startsWith("wss://") || address.length() <= 6) {
+                CrackWorldINviteClient.toast("Pehle live relay ka wss:// address dalo");
+                return;
+            }
+            if (!player.matches("[A-Za-z0-9_]{3,16}")) {
+                CrackWorldINviteClient.toast("Username 3-16 letters, numbers ya _ ka ho");
+                return;
+            }
+            if (password.getValue().length() < 4) {
+                CrackWorldINviteClient.toast("Password kam se kam 4 characters");
+                return;
+            }
+            CrackWorldINviteClient.settings.set("relay", address);
+            CrackWorldINviteClient.settings.set("user", player);
+            CrackWorldINviteClient.toast("Relay se connect ho raha hai...");
+            CrackWorldINviteClient.link.login(address, player, password.getValue());
         });
         button("Wapas", x + 102, 155, 98, this::onClose);
     }
@@ -57,5 +71,7 @@ public class LoginScreen extends BaseScreen {
         label(graphics, "Relay address", 34, 0xA0A0A0);
         label(graphics, "Username (game wala naam)", 74, 0xA0A0A0);
         label(graphics, "Password (naya account apne aap banta hai)", 114, 0xA0A0A0);
+        String status = CrackWorldINviteClient.status;
+        if (!status.isBlank()) label(graphics, status, 190, status.startsWith("Login ho gaya") ? 0x55FF55 : 0xFF7777);
     }
 }
