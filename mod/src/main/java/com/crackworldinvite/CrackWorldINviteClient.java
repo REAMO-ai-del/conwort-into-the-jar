@@ -14,7 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
-import com.crackworldinvite.ui.ScreenAccessor;
+import com.crackworldinvite.mixin.ScreenAccessor;
 import net.minecraft.client.gui.components.Button;
 
 public class CrackWorldINviteClient implements ClientModInitializer {
