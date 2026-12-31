@@ -79,7 +79,7 @@ public class CrackWorldINviteClient implements ClientModInitializer {
     }
 
     public static void toast(String text) {
-        Minecraft.getInstance().gui.getChat().addMessage(Component.literal("[CrackWorldINvite] " + text));
+        Minecraft.getInstance().showDebugChat(Component.literal("[CrackWorldINvite] " + text));
     }
 
     public static void invite(String friend) {
