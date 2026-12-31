@@ -13,6 +13,9 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import com.crackworldinvite.ui.ScreenAccessor;
+import net.minecraft.client.gui.components.Button;
 
 public class CrackWorldINviteClient implements ClientModInitializer {
     public static Link link;
@@ -43,6 +46,17 @@ public class CrackWorldINviteClient implements ClientModInitializer {
                 "key.crackworldinvite.friends", InputConstants.Type.KEYBOARD, InputConstants.KEY_O, CATEGORY));
         KeyMapping inviteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.crackworldinvite.invite", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
+
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen) {
+                ((ScreenAccessor) screen).crackworldinvite$addRenderableWidget(Button.builder(Component.literal("Login / Set Pass"), b -> client.gui.setScreen(new LoginScreen(screen)))
+                        .bounds(8, 8, 112, 20).build());
+                ((ScreenAccessor) screen).crackworldinvite$addRenderableWidget(Button.builder(Component.literal("Add Friend"), b -> client.gui.setScreen(new FriendsScreen(screen)))
+                        .bounds(scaledWidth - 108, 8, 100, 20).build());
+                ((ScreenAccessor) screen).crackworldinvite$addRenderableWidget(Button.builder(Component.literal("World Invites"), b -> client.gui.setScreen(new FriendsScreen(screen)))
+                        .bounds(scaledWidth - 108, 32, 100, 20).build());
+            }
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (loginKey.consumeClick()) mc.gui.setScreen(new LoginScreen(mc.gui.screen()));
