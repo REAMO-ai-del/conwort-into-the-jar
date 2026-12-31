@@ -2,25 +2,17 @@ package com.crackworldinvite;
 
 import com.crackworldinvite.net.Link;
 import com.crackworldinvite.ui.FriendsScreen;
-import com.crackworldinvite.ui.InvitePopupScreen;
 import com.crackworldinvite.ui.InviteScreen;
 import com.crackworldinvite.ui.LoginScreen;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.MinecraftServer;
-
-import java.io.IOException;
-import java.net.ServerSocket;
+import net.minecraft.client.gui.screens.TitleScreen;
 
 public class CrackWorldINviteClient implements ClientModInitializer {
     public static Link link;
@@ -40,32 +32,27 @@ public class CrackWorldINviteClient implements ClientModInitializer {
             @Override public void invited(String from) {
                 onClient(() -> {
                     Minecraft mc = Minecraft.getInstance();
-                    toast(from + " ne invite kiya! Friends kholo ya ESC dabao");
-                    if (mc.gui.screen() != null) mc.gui.setScreen(new InvitePopupScreen(mc.gui.screen(), from));
+                    toast(from + " ne invite kiya! Invite menu kholo");
                 });
             }
         });
 
-        // Main menu entry points: LOG opens account login, Friends opens the friend list.
-        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
-            if (!(screen instanceof TitleScreen)) return;
-            int y = scaledHeight - 28;
-            screen.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
-                    Component.literal("LOG"), button -> client.setScreen(new LoginScreen(screen)))
-                    .bounds(8, y, 58, 20).build());
-            screen.addRenderableWidget(net.minecraft.client.gui.components.Button.builder(
-                    Component.literal("Friends"), button -> client.setScreen(
-                            link.loggedIn() ? new FriendsScreen(screen) : new LoginScreen(screen)))
-                    .bounds(70, y, 82, 20).build());
-        });
-
+        KeyMapping loginKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.crackworldinvite.login", InputConstants.Type.KEYSYM, InputConstants.KEY_L, CATEGORY));
+        KeyMapping friendsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.crackworldinvite.friends", InputConstants.Type.KEYSYM, InputConstants.KEY_O, CATEGORY));
         KeyMapping inviteKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.crackworldinvite.invite", InputConstants.Type.KEYBOARD, InputConstants.KEY_K, CATEGORY));
+                "key.crackworldinvite.invite", InputConstants.Type.KEYSYM, InputConstants.KEY_K, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            while (loginKey.consumeClick()) mc.gui.setScreen(new LoginScreen(mc.gui.screen()));
+            while (friendsKey.consumeClick()) {
+                if (link.loggedIn()) mc.gui.setScreen(new FriendsScreen(mc.gui.screen()));
+                else mc.gui.setScreen(new LoginScreen(mc.gui.screen()));
+            }
             while (inviteKey.consumeClick()) {
-                if (!link.loggedIn()) mc.gui.setScreen(new LoginScreen(null));
-                else mc.gui.setScreen(new InviteScreen(null));
+                if (!link.loggedIn()) mc.gui.setScreen(new LoginScreen(mc.gui.screen()));
+                else mc.gui.setScreen(new InviteScreen(mc.gui.screen()));
             }
             if (mc.getSingleplayerServer() == null) link.hosting(-1);
         });
@@ -95,25 +82,25 @@ public class CrackWorldINviteClient implements ClientModInitializer {
     }
 
     public static void toast(String text) {
-        Minecraft.getInstance().showDebugChat(Component.literal("[CrackWorldINvite] " + text));
+        Minecraft.getInstance().gui.getChat().addMessage(Component.literal("[CrackWorldINvite] " + text));
     }
 
     public static void invite(String friend) {
         Minecraft mc = Minecraft.getInstance();
-        IntegratedServer server = mc.getSingleplayerServer();
+        var server = mc.getSingleplayerServer();
         if (server == null) {
             toast("Pehle apna singleplayer world kholo, phir K dabao");
             return;
         }
         if (!server.isPublished()) {
             int port;
-            try (ServerSocket s = new ServerSocket(0)) {
+            try (java.net.ServerSocket s = new java.net.ServerSocket(0)) {
                 port = s.getLocalPort();
-            } catch (IOException e) {
+            } catch (java.io.IOException e) {
                 toast("World open nahi ho saka");
                 return;
             }
-            if (!server.publishServer(MinecraftServer.MultiplayerScope.LAN, false, port)) {
+            if (!server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false, port)) {
                 toast("World open nahi ho saka");
                 return;
             }
