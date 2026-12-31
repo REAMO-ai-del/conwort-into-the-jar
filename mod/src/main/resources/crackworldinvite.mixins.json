@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.crackworldinvite.ui",
+  "package": "com.crackworldinvite.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": ["ScreenAccessor"],
   "injectors": { "defaultRequire": 1 }
