@@ -1,7 +1,7 @@
  {
   "schemaVersion": 1,
   "id": "crackworldinvite",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "name": "CrackWorldINvite",
   "description": "Friends list aur invite ke saath door ke doston ko apne world mein bulao.",
   "environment": "client",
