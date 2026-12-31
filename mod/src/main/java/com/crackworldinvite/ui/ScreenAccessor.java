@@ -1,6 +1,6 @@
 package com.crackworldinvite.ui;
 
-import net.minecraft.client.gui.GuiEventListener;
+import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.Screen;
