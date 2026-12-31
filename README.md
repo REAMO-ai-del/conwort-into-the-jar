@@ -1,45 +1,34 @@
-# CrackWorldINvite (Fabric, Minecraft 1.21.1)
+# CrackWorldINvite — Minecraft 26.3
 
-Do hisse hain: `mod/` (har dost ke game mein) aur `relay/` (internet par ek baar chalana hai).
-Jar abhi build nahi hui; neeche Step 1 se banegi.
+This project has two parts:
 
-## Step 1: Jar banao (GitHub par, free)
-1. github.com par nayi repository banao.
-2. Is folder ki sab files upload karo. `.github/workflows/build.yml` zaroor ho
-   (web par na aaye to "Add file > Create new file" mein ye poora naam likh kar paste karo).
-3. Repo ke "Actions" tab mein "Build mod" ke green hone ka wait karo.
-4. Us run ke neeche `CrackWorldINvite-jar` download karke unzip karo.
-   Red ho to error copy karke mujhe bhejo.
+- `mod/`: Fabric client mod for every player.
+- `relay/`: public WebSocket relay used for accounts, friend requests and world tunnels.
 
-## Step 2: Relay chalao (ek hi dost kare)
-Render.com par "New > Web Service", apni repo chuno:
-- Root Directory: `relay`
-- Build Command: `npm install`
-- Start Command: `npm start`
-- Instance: Free
-- Environment variable: `RELAY_KEY` = koi lamba secret lafz (sirf letters aur numbers)
+## Deploy the relay (one time)
 
-Sab dost mod mein ye address dalein:
-`wss://TUMHARA-NAAM.onrender.com/?key=TUMHARA_SECRET`
+1. Sign in to Render and open **New → Blueprint**.
+2. Connect this GitHub repository and select branch `compatibility/mc-1.21.1-to-26.4`.
+3. Render detects the root `render.yaml`. Review the service and click **Apply**.
+4. Wait until the service is **Live**. Open its Render URL; it should show “CrackWorldINvite relay chal raha hai”.
+5. In Minecraft, enter the secure WebSocket version of that URL in **Relay address**. Example: if Render gives `https://crackworldinvite-relay.onrender.com`, enter `wss://crackworldinvite-relay.onrender.com`.
+6. Every friend uses the same relay address, but chooses their own Minecraft username and a new password (minimum 4 characters). The first login creates that username; later logins must use the same password.
 
-Free plan: 15 minute khali rahe to so jata hai (jagne mein ~1 minute), aur accounts mit
-jate hain. Dobara Login karne se account phir ban jata hai; mod dost yaad rakhta hai aur
-dono ke login karne par jod deta hai.
+The Render blueprint uses the free instance in Singapore. Free instances can sleep when idle and their local files are ephemeral; account/friend data may be lost after a restart or redeploy. This is a testing setup, not guaranteed permanent account storage. For persistent accounts, attach persistent storage or use a hosting plan that supports it.
 
-## Step 3: Install (har dost)
-1. Minecraft 1.21.1 ke liye Fabric Loader install karo.
-2. `mods` folder mein dalo: Fabric API (1.21.1) aur `CrackWorldINvite-mc1.21.1-1.0.0.jar`.
+## Use in game
 
-## Step 4: Khelo
-1. Main menu par neeche left mein **LOG** > relay address, username, password > Login.
-2. Upar **Friends** > dost ka username > Request bhejo. Dost "Pending" mein Accept kare.
-3. Host apna world khole, **K** dabaye, dost ke naam par Invite kare.
-4. Dost **Accept** dabaye. Bas.
+1. Install the same compatible Fabric mod JAR on each player's Minecraft 26.3 client.
+2. Main menu → **Login / Set Pass** → relay address, username, password → **Login**.
+3. Main menu → **Add Friend** → enter your friend's exact in-game username → **Request bhejo**.
+4. Your friend opens **Pending** and presses **Accept**.
+5. Host opens a singleplayer world and presses **K** (or opens the friends/invite screen), then invites the online friend.
+6. The friend accepts the invite from the friends screen.
 
-K ko Options > Controls > Key Binds > CrackWorldINvite se badal sakte ho.
+Both players must be online on the same relay. Game traffic passes through the relay, so ping depends on the relay region and network. Invite/join behavior still needs real two-client testing after the relay is deployed.
 
-## Dhyan rakho
-- Sirf un doston ko add karo jinhe jante ho. World offline-mode mein khulta hai.
-- Koi aur password (bank, email) yahan use mat karo.
-- Game traffic relay se ghoomta hai, is liye ping thoda zyada ho sakta hai.
-  Relay ka region Pakistan/Dubai ke qareeb (jaise Singapore ya Frankfurt) chuno.
+## Security notes
+
+- Use a unique password for this mod; never reuse an email, Microsoft, or banking password.
+- Only add people you trust. The tunnel forwards the host's singleplayer world to the invited friend.
+- The free Render instance may take around a minute to wake up after inactivity.
