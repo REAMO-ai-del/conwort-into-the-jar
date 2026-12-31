@@ -140,7 +140,14 @@ function tunnel(ws) {
   });
 }
 
-const server = http.createServer((req, res) => res.end('CrackWorldINvite relay chal raha hai'));
+const server = http.createServer((req, res) => {
+  if (req.url === '/healthz') {
+    res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+    return res.end('ok');
+  }
+  res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8' });
+  res.end('CrackWorldINvite relay chal raha hai');
+});
 const wss = new WebSocketServer({ server, maxPayload: 1 << 20 });
 wss.on('connection', (ws, req) => {
   const url = new URL(req.url, 'http://x');
