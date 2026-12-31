@@ -21,6 +21,7 @@ public class CrackWorldINviteClient implements ClientModInitializer {
     public static Link link;
     public static final Settings settings = new Settings();
     public static int revision;
+    public static volatile String status = "";
     private static boolean restored;
 
     private static final KeyMapping.Category CATEGORY =
@@ -96,6 +97,7 @@ public class CrackWorldINviteClient implements ClientModInitializer {
     }
 
     public static void toast(String text) {
+        status = text;
         System.out.println("[CrackWorldINvite] " + text);
     }
 
